@@ -1,104 +1,78 @@
-# Cookiecutter Data Science
+# Journal Digest
 
-_A logical, reasonably standardized, but flexible project structure for doing and sharing data science work._
+Journal Digest is a command line toolkit that collects recent scholarship from
+journal RSS feeds and PubMed searches that use MeSH terms. The harvested
+articles are prioritised using configurable heuristics and passed to an AI
+command line client (for example an [MCP](https://modelcontextprotocol.io/)
+implementation) to produce a curated reading list and a synopsis of the state
+of the science.
 
+## Key features
 
-#### [Project homepage](http://drivendata.github.io/cookiecutter-data-science/)
+- **Flexible configuration** – define your own set of journal RSS feeds,
+  PubMed MeSH queries, and prioritisation weights in a single YAML file.
+- **PubMed integration** – retrieve recent items for each query using the
+  official E-Utilities API.
+- **AI assisted synthesis** – forward prioritised articles to any CLI that
+  accepts JSON over STDIN (such as `mcp run ...`) to produce summaries.
+- **Reproducible outputs** – results are persisted as structured JSON and
+  Markdown summaries inside the `reports/` directory.
 
+## Getting started
 
-### Requirements to use the cookiecutter template:
------------
- - Python 2.7 or 3.5
- - [Cookiecutter Python package](http://cookiecutter.readthedocs.org/en/latest/installation.html) >= 1.4.0: This can be installed with pip by or conda depending on how you manage your Python packages:
+1. Clone the repository and install the package in an isolated environment:
 
-``` bash
-$ pip install cookiecutter
+   ```bash
+   python -m venv .venv
+   source .venv/bin/activate
+   pip install -r requirements-dev.txt
+   pip install -e .
+   ```
+
+2. Copy the example configuration and tailor it to your needs:
+
+   ```bash
+   cp examples/config.sample.yml config.yml
+   ```
+
+   - Provide the RSS feeds you care about under `rss_feeds`.
+   - Specify MeSH-driven PubMed queries under `pubmed_queries`.
+   - Configure the AI CLI command under `ai_client.command`. For MCP-based
+     stacks this could look like `mcp run openai gpt-4o`.
+
+3. Run the pipeline:
+
+   ```bash
+   journal-digest --config config.yml
+   ```
+
+   The command prints a JSON payload to stdout and writes the prioritised
+   articles to `reports/articles.json`. If `ai_client` is configured the
+   generated summary is stored in `reports/summary.md`.
+
+### Dry runs
+
+Use `--dry-run` to skip the AI summarisation step while still collecting and
+prioritising the latest articles:
+
+```bash
+journal-digest --config config.yml --dry-run --output-format markdown
 ```
 
-or
+### Configuration reference
 
-``` bash
-$ conda config --add channels conda-forge
-$ conda install cookiecutter
-```
+See [`examples/config.sample.yml`](examples/config.sample.yml) for a complete
+set of configuration options along with inline documentation.
 
+## Development
 
-### To start a new project, run:
-------------
+- Install dev tooling with `pip install -r requirements-dev.txt`.
+- Format the code with `ruff format src tests`.
+- Run static checks with `ruff check src tests`.
+- Execute the unit tests with `pytest`.
+- Contributions are welcome via pull requests.
 
-    cookiecutter https://github.com/vcalderon2009/cookiecutter-data-science
+## License
 
-Or if you want the __default__ project scheme from *DrivenData*, run:
-
-    cookiecutter https://github.com/drivendata/cookiecutter-data-science
-
-Depending on what kind of folder structure you want, you might want to choose from the different types.
-
-
-[![asciicast](https://asciinema.org/a/9bgl5qh17wlop4xyxu9n9wr02.png)](https://asciinema.org/a/9bgl5qh17wlop4xyxu9n9wr02)
-
-
-### The resulting directory structure
-------------
-
-The directory structure of your new project looks like this: 
-
-```
-├── LICENSE
-├── Makefile           <- Makefile with commands like `make data` or `make train`
-├── README.md          <- The top-level README for developers using this project.
-├── data
-│   ├── external       <- Data from third party sources.
-│   ├── interim        <- Intermediate data that has been transformed.
-│   ├── processed      <- The final, canonical data sets for modeling.
-│   └── raw            <- The original, immutable data dump.
-│
-├── docs               <- A default Sphinx project; see sphinx-doc.org for details
-│
-├── models             <- Trained and serialized models, model predictions, or model summaries
-│
-├── notebooks          <- Jupyter notebooks. Naming convention is a number (for ordering),
-│                         the creator's initials, and a short `-` delimited description, e.g.
-│                         `1.0-jqp-initial-data-exploration`.
-│
-├── references         <- Data dictionaries, manuals, and all other explanatory materials.
-│
-├── reports            <- Generated analysis as HTML, PDF, LaTeX, etc.
-│   └── figures        <- Generated graphics and figures to be used in reporting
-│
-├── requirements.txt   <- The requirements file for reproducing the analysis environment, e.g.
-│                         generated with `pip freeze > requirements.txt`
-│
-├── src                <- Source code for use in this project.
-│   ├── __init__.py    <- Makes src a Python module
-│   │
-│   ├── data           <- Scripts to download or generate data
-│   │   └── make_dataset.py
-│   │
-│   ├── features       <- Scripts to turn raw data into features for modeling
-│   │   └── build_features.py
-│   │
-│   ├── models         <- Scripts to train models and then use trained models to make
-│   │   │                 predictions
-│   │   ├── predict_model.py
-│   │   └── train_model.py
-│   │
-│   └── visualization  <- Scripts to create exploratory and results oriented visualizations
-│       └── visualize.py
-│
-└── tox.ini            <- tox file with settings for running tox; see tox.testrun.org
-```
-
-## Contributing
-
-We welcome contributions! [See the docs for guidelines](https://drivendata.github.io/cookiecutter-data-science/#contributing).
-
-### Installing development requirements
-------------
-
-    pip install -r requirements.txt
-
-### Running the tests
-------------
-
-    py.test tests
+This project is released under the terms of the MIT License. See
+[LICENSE](LICENSE) for details.
