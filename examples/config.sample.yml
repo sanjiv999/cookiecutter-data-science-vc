@@ -1,0 +1,51 @@
+# Example configuration for Journal Digest
+# Copy this file to config.yml and customise the values below.
+
+output_dir: reports
+
+rss_feeds:
+  - name: Nature Medicine
+    url: https://www.nature.com/nm.rss
+    limit: 20
+    tags: ["clinical", "immunology"]
+  - name: Science Translational Medicine
+    url: https://www.science.org/action/showFeed?type=etoc&feed=rss&jc=scitransmed
+    limit: 20
+
+pubmed_queries:
+  - mesh_terms:
+      - "Precision Medicine"
+      - "Neoplasms"
+    journal: "Nature Medicine"
+    additional_query: "clinical trial"
+    retmax: 30
+  - mesh_terms:
+      - "Artificial Intelligence"
+      - "Cardiology"
+    additional_query: "systematic review"
+    retmax: 25
+
+prioritization:
+  keywords: ["trial", "meta-analysis", "machine learning"]
+  recency_half_life_days: 10
+  keyword_weight: 2.5
+  recency_weight: 1.0
+  source_weights:
+    Nature Medicine: 1.2
+    PubMed: 1.0
+
+ai_client:
+  command:
+    - mcp
+    - run
+    - openai
+    - gpt-4o-mini
+  model: gpt-4o-mini
+  max_tokens: 1800
+  temperature: 0.1
+  system_prompt: |
+    You are an expert research assistant who synthesises the current literature
+    for clinicians and scientists. Highlight methodological strengths,
+    limitations, and emerging consensus or uncertainty.
+  environment:
+    OPENAI_API_KEY: your-api-key-here
